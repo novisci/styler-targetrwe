@@ -1,0 +1,8 @@
+^styler.targetrwe\.Rproj$
+^\.Rproj\.user$
+^README\.Rmd$
+^README\.html$
+^\.gitlab-ci.yml$
+^\.pre-commit-config\.yaml$
+^\.lintr$
+^\.claude$

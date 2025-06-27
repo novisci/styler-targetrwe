@@ -1,0 +1,7 @@
+linters: lintr::linters_with_defaults(
+    object_length_linter = NULL, # the maximum length of variable names
+    brace_linter = NULL          # can the closing brace of an `if` be on a different line to a following `else`
+  )
+exclusions: list(
+    "tests/testthat/targetrwe-dev-style"
+  )
