@@ -5,8 +5,8 @@
 
 ## Installation
 
-You can install the released version of {styler.targetrwe} from the
-Target RWE miniCRAN.
+You can install the released version of styler.targetrwe from the Target
+RWE miniCRAN.
 
 ``` r
 local({
@@ -22,11 +22,13 @@ This is a basic example of how to style code with it.
 
 ``` r
 library(styler.targetrwe)
-cache_deactivate()
 text <- "x <- 4
 y = 3
 a;
 "
 
 targetrwe_dev_style_text(text)
+#> x <- 4
+#> y <- 3
+#> a
 ```

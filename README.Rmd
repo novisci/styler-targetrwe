@@ -11,15 +11,16 @@ knitr::opts_chunk$set(
   fig.path = "man/figures/README-",
   out.width = "100%"
 )
+styler::cache_deactivate()
 ```
 
 # styler.targetrwe
 
 ## Installation
 
-You can install the released version of {styler.targetrwe} from the Target RWE miniCRAN.
+You can install the released version of styler.targetrwe from the Target RWE miniCRAN.
 
-``` r
+```r
 local({
   r <- getOption("repos")
   options(repos = c(r, "Target RWE miniCRAN" = "cran.novisci.com"))
@@ -31,9 +32,8 @@ install.packages("styler.targetrwe")
 
 This is a basic example of how to style code with it.
 
-```{r example, eval = FALSE}
+```{r targetrwe_dev_style_text_example}
 library(styler.targetrwe)
-cache_deactivate()
 text <- "x <- 4
 y = 3
 a;
