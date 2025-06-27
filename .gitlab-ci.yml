@@ -10,6 +10,7 @@
 default:
   tags: ["nsstat"]
 
+# Run `devtools::check` on R 4.2.3
 run_tests_423:
   image: rocker/verse:4.2.3
   stage: test
@@ -18,6 +19,7 @@ run_tests_423:
     - R -e "remotes::install_deps(dependencies = TRUE)"
     - R -e "Sys.setenv('_R_CHECK_SYSTEM_CLOCK_' = 0); devtools::check(error_on = 'note')"
 
+# Run `devtools::check` on R 4.3.3
 run_tests_433:
   image: rocker/verse:4.3.3
   stage: test
@@ -26,18 +28,34 @@ run_tests_433:
     - R -e "remotes::install_deps(dependencies = TRUE)"
     - R -e "Sys.setenv('_R_CHECK_SYSTEM_CLOCK_' = 0); devtools::check(error_on = 'note')"
 
-run_tests_451:
-  image: rocker/verse:4.5.1
+# Run `devtools::check` on R 4.4.3
+run_tests_443:
+  image: rocker/verse:4.4.3
   stage: test
   needs: []
   script:
     - R -e "remotes::install_deps(dependencies = TRUE)"
     - R -e "Sys.setenv('_R_CHECK_SYSTEM_CLOCK_' = 0); devtools::check(error_on = 'note')"
 
+# Run the pre-commmit checks on R 4.4.3
 run_precommit:
-  image: rocker/verse:4.5.1
+  image: rocker/verse:4.4.3
   stage: test
   needs: []
   script:
     - apt-get update && apt-get install -y pre-commit
     - pre-commit run --all-files
+
+# For master builds with an updated version number push the package to the
+# miniCRAN (note that `addLocalPackage` only writes the package to the miniCRAN
+# if the package version has been updated)
+update_minicran_package:
+  image: rocker/verse:4.4.3
+  stage: deploy
+  needs: []
+  only:
+    - master
+  script:
+    - R -e 'devtools::build(path = ".")'
+    - Rscript -e "miniCRAN::addLocalPackage('styler.targetrwe', pkgPath='.', path='/mnt/cran.novisci.com', type='source')"
+    - Rscript -e "drat::archivePackages(repopath='/mnt/cran.novisci.com', pkg = 'styler.targetrwe')"
