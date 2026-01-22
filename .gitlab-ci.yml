@@ -34,6 +34,14 @@ run_tests_443:
     - R -e "remotes::install_deps(dependencies = TRUE)"
     - R -e "Sys.setenv('_R_CHECK_SYSTEM_CLOCK_' = 0); devtools::check(error_on = 'note')"
 
+# Run `devtools::check` on R 4.5.2
+run_tests_452:
+  image: rocker/verse:4.5.2
+  stage: test
+  script:
+    - R -e "remotes::install_deps(dependencies = TRUE)"
+    - R -e "Sys.setenv('_R_CHECK_SYSTEM_CLOCK_' = 0); devtools::check(error_on = 'note')"
+
 # Run the pre-commmit checks on R 4.4.3
 run_precommit:
   image: rocker/verse:4.4.3
