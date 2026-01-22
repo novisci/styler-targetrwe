@@ -42,9 +42,9 @@ run_tests_452:
     - R -e "remotes::install_deps(dependencies = TRUE)"
     - R -e "Sys.setenv('_R_CHECK_SYSTEM_CLOCK_' = 0); devtools::check(error_on = 'note')"
 
-# Run the pre-commmit checks on R 4.4.3
+# Run the pre-commmit checks on R 4.5.2
 run_precommit:
-  image: rocker/verse:4.4.3
+  image: rocker/verse:4.5.2
   stage: test
   script:
     - apt-get update && apt-get install -y pre-commit
