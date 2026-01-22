@@ -52,3 +52,14 @@ test_that("curly brace line breaks", {
     NA
   )
 })
+
+test_that("blank lines in braces", {
+  expect_warning(
+    styler:::test_collection(
+      "targetrwe-dev-style/",
+      "blank-lines-in-braces",
+      transformer = targetrwe_dev_style_text
+    ),
+    NA
+  )
+})

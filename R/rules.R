@@ -1,25 +1,46 @@
-# Formats curly braces with line breaks while preserving else statements on
-# separate lines.
+# Formats curly braces with line breaks, with Target RWE-specific modifications.
 #
-# Based on `style_line_break_around_curly` but updated so that it no longer
-# moves `else` clauses that were on their own line to be on the same line as the
-# previous `}`. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/rules-line-breaks.R#L151
+# Based on `style_line_break_around_curly` from styler. See
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-line-breaks.R#L151
+#
+# Differences from upstream:
+#
+# 1. After opening brace `{`: allows up to 1 blank line (2 newlines) rather than
+#    forcing exactly 1 newline. This preserves intentional visual separation at
+#    the start of function bodies.
+#
+# 2. Before closing brace `}`: always removes blank lines (forces exactly 1
+#    newline), same as upstream strict mode.
+#
+# 3. Else handling: the upstream logic that moves `else` to the same line as `}`
+#    is removed entirely, allowing `else` to remain on its own line when the
+#    author prefers that style.
 targetrwe_style_line_break_around_curly <- function(strict, pd) {
-  # Keep the curly brace behavior unchanged
-  if (is_curly_expr(pd) && nrow(pd) > 2L) {
-    closing_before <- pd$token == "'}'"
-    opening_before <- (pd$token == "'{'")
-    to_break <- lag(opening_before, default = FALSE) | closing_before
-    pd$lag_newlines[to_break] <- ifelse(
-      pd$token[to_break] == "COMMENT",
-      pmin(1L, pd$lag_newlines[to_break]),
-      if (strict) {
+  if (is_curly_expr(pd)) {
+    n_row <- nrow(pd)
+    if (n_row > 2L) {
+      opening_before <- pd$token == "'{'"
+      closing_before <- pd$token == "'}'"
+
+      # Tokens immediately after opening brace: allow up to 1 blank line (2
+      # newlines)
+      after_opening <- lag(opening_before, default = FALSE)
+      pd$lag_newlines[after_opening] <- ifelse(
+        pd$token[after_opening] == "COMMENT",
+        pmin(1L, pd$lag_newlines[after_opening]),
+        pmin(2L, pmax(1L, pd$lag_newlines[after_opening]))
+      )
+
+      # Before closing brace: no blank lines allowed (exactly 1 newline)
+      pd$lag_newlines[closing_before] <- ifelse(
+        pd$token[closing_before] == "COMMENT",
+        pmin(1L, pd$lag_newlines[closing_before]),
         1L
-      } else {
-        pmax(1L, pd$lag_newlines[to_break])
-      }
-    )
+      )
+    } else if (n_row == 2L) {
+      # pd represents {}
+      pd$lag_newlines[2L] <- 0L
+    }
   }
   # Remove the else-handling logic entirely to allow else on own lines
   pd
