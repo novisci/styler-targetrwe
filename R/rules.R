@@ -51,7 +51,7 @@ targetrwe_style_line_break_around_curly <- function(strict, pd) {
 #
 # Based on `remove_space_after_excl`, but relaxed to allow zero or one spaces
 # after an exclamation point rather than requiring exactly zero spaces. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/rules-spaces.R#L318
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-spaces.R#L318
 targetrwe_remove_space_after_excl <- function(pd_flat) {
   excl <- (pd_flat$token == "'!'") &
     (pd_flat$token_after != "'!'") &
@@ -67,7 +67,7 @@ targetrwe_remove_space_after_excl <- function(pd_flat) {
 # Based on `remove_space_around_colons` but relaxed to allow zero or one spaces
 # around colon-like operators (i.e. `:`, `::`, and `:::`) rather than requiring
 # exactly zero spaces. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/rules-spaces.R#L349
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-spaces.R#L349
 targetrwe_remove_space_around_colons <- function(pd_flat) {
 
   # Identify colon-type operators. `"NS_GET"` corresponds to `::` and
@@ -101,7 +101,7 @@ targetrwe_remove_space_around_colons <- function(pd_flat) {
 # but keeps the assignment operator handling.
 #
 # Based on
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/rules-line-breaks.R#L123
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-line-breaks.R#L123
 targetrwe_set_line_break_around_comma_and_or <- function(pd, strict) {
   # Remove the first section that moves binary operators (||, &&, |, &, commas)
   # Keep only the assignment operator handling from the original function
