@@ -5,7 +5,7 @@
 # compliance while maintaining the necessary functionality.
 
 # Copied from styler:::lag. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/compat-dplyr.R#L1
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/compat-dplyr.R#L1
 lag <- function(x, n = 1L, default = NA) {
   xlen <- length(x)
   n <- pmin(n, xlen)
@@ -13,7 +13,7 @@ lag <- function(x, n = 1L, default = NA) {
 }
 
 # Copied from styler:::lead. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/compat-dplyr.R#L7
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/compat-dplyr.R#L7
 lead <- function(x, n = 1L, default = NA) {
   xlen <- length(x)
   n <- pmin(n, xlen)
@@ -21,13 +21,13 @@ lead <- function(x, n = 1L, default = NA) {
 }
 
 # Copied from styler:::last. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/compat-dplyr.R#L45
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/compat-dplyr.R#L45
 last <- function(x) {
   x[[length(x)]]
 }
 
 # Copied from styler:::is_curly_expr. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/expr-is.R#L22
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/expr-is.R#L22
 is_curly_expr <- function(pd) {
   if (is.null(pd)) {
     return(FALSE)
@@ -36,7 +36,7 @@ is_curly_expr <- function(pd) {
 }
 
 # Copied from styler:::previous_non_comment. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/utils-navigate-nest.R#L27
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/utils-navigate-nest.R#L27
 previous_non_comment <- function(pd, pos) {
   if (length(pos) < 1L || is.na(pos) || pos > nrow(pd)) {
     return(integer(0L))
@@ -49,5 +49,5 @@ previous_non_comment <- function(pd, pos) {
 }
 
 # Copied from styler:::subset_token_opening. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/token-define.R#L73
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/token-define.R#L73
 subset_token_opening <- c("'['", "LBB")

@@ -1,25 +1,46 @@
-# Formats curly braces with line breaks while preserving else statements on
-# separate lines.
+# Formats curly braces with line breaks, with Target RWE-specific modifications.
 #
-# Based on `style_line_break_around_curly` but updated so that it no longer
-# moves `else` clauses that were on their own line to be on the same line as the
-# previous `}`. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/rules-line-breaks.R#L151
+# Based on `style_line_break_around_curly` from styler. See
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-line-breaks.R#L151
+#
+# Differences from upstream:
+#
+# 1. After opening brace `{`: allows up to 1 blank line (2 newlines) rather than
+#    forcing exactly 1 newline. This preserves intentional visual separation at
+#    the start of function bodies.
+#
+# 2. Before closing brace `}`: always removes blank lines (forces exactly 1
+#    newline), same as upstream strict mode.
+#
+# 3. Else handling: the upstream logic that moves `else` to the same line as `}`
+#    is removed entirely, allowing `else` to remain on its own line when the
+#    author prefers that style.
 targetrwe_style_line_break_around_curly <- function(strict, pd) {
-  # Keep the curly brace behavior unchanged
-  if (is_curly_expr(pd) && nrow(pd) > 2L) {
-    closing_before <- pd$token == "'}'"
-    opening_before <- (pd$token == "'{'")
-    to_break <- lag(opening_before, default = FALSE) | closing_before
-    pd$lag_newlines[to_break] <- ifelse(
-      pd$token[to_break] == "COMMENT",
-      pmin(1L, pd$lag_newlines[to_break]),
-      if (strict) {
+  if (is_curly_expr(pd)) {
+    n_row <- nrow(pd)
+    if (n_row > 2L) {
+      opening_before <- pd$token == "'{'"
+      closing_before <- pd$token == "'}'"
+
+      # Tokens immediately after opening brace: allow up to 1 blank line (2
+      # newlines)
+      after_opening <- lag(opening_before, default = FALSE)
+      pd$lag_newlines[after_opening] <- ifelse(
+        pd$token[after_opening] == "COMMENT",
+        pmin(1L, pd$lag_newlines[after_opening]),
+        pmin(2L, pmax(1L, pd$lag_newlines[after_opening]))
+      )
+
+      # Before closing brace: no blank lines allowed (exactly 1 newline)
+      pd$lag_newlines[closing_before] <- ifelse(
+        pd$token[closing_before] == "COMMENT",
+        pmin(1L, pd$lag_newlines[closing_before]),
         1L
-      } else {
-        pmax(1L, pd$lag_newlines[to_break])
-      }
-    )
+      )
+    } else if (n_row == 2L) {
+      # pd represents {}
+      pd$lag_newlines[2L] <- 0L
+    }
   }
   # Remove the else-handling logic entirely to allow else on own lines
   pd
@@ -30,7 +51,7 @@ targetrwe_style_line_break_around_curly <- function(strict, pd) {
 #
 # Based on `remove_space_after_excl`, but relaxed to allow zero or one spaces
 # after an exclamation point rather than requiring exactly zero spaces. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/rules-spaces.R#L318
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-spaces.R#L318
 targetrwe_remove_space_after_excl <- function(pd_flat) {
   excl <- (pd_flat$token == "'!'") &
     (pd_flat$token_after != "'!'") &
@@ -46,7 +67,7 @@ targetrwe_remove_space_after_excl <- function(pd_flat) {
 # Based on `remove_space_around_colons` but relaxed to allow zero or one spaces
 # around colon-like operators (i.e. `:`, `::`, and `:::`) rather than requiring
 # exactly zero spaces. See
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/rules-spaces.R#L349
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-spaces.R#L349
 targetrwe_remove_space_around_colons <- function(pd_flat) {
 
   # Identify colon-type operators. `"NS_GET"` corresponds to `::` and
@@ -80,7 +101,7 @@ targetrwe_remove_space_around_colons <- function(pd_flat) {
 # but keeps the assignment operator handling.
 #
 # Based on
-# https://github.com/r-lib/styler/blob/rc-1.10.3/R/rules-line-breaks.R#L123
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-line-breaks.R#L123
 targetrwe_set_line_break_around_comma_and_or <- function(pd, strict) {
   # Remove the first section that moves binary operators (||, &&, |, &, commas)
   # Keep only the assignment operator handling from the original function
