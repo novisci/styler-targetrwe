@@ -48,8 +48,8 @@ run_precommit:
 update_minicran_package:
   image: rocker/verse:4.4.3
   stage: deploy
-  # only:
-  #   - master
+  only:
+    - master
   script:
     - R -e 'install.packages(c("miniCRAN", "drat"))'
     - R -e 'devtools::build(path = ".")'
