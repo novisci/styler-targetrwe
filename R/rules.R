@@ -25,11 +25,7 @@ targetrwe_style_line_break_around_curly <- function(strict, pd) {
       # Tokens immediately after opening brace: allow up to 1 blank line (2
       # newlines)
       after_opening <- lag(opening_before, default = FALSE)
-      pd$lag_newlines[after_opening] <- ifelse(
-        pd$token[after_opening] == "COMMENT",
-        pmin(1L, pd$lag_newlines[after_opening]),
-        pmin(2L, pmax(1L, pd$lag_newlines[after_opening]))
-      )
+      pd$lag_newlines[after_opening] <- pmin(2L, pmax(1L, pd$lag_newlines[after_opening]))
 
       # Before closing brace: no blank lines allowed (exactly 1 newline)
       pd$lag_newlines[closing_before] <- ifelse(
