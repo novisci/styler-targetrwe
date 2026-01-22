@@ -74,6 +74,99 @@ targetrwe_set_space_after_bang_bang <- function(pd_flat) {
   pd_flat
 }
 
+# Custom math token spacing that doesn't add space after unary +/- operators.
+#
+# Based on `style_space_around_math_token` but modified to preserve original
+# spacing after unary plus and minus operators. See
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-spaces.R
+#
+# For binary operators (like `a + b`), spacing is handled normally.
+# For unary operators (like `-x` or `y <- -x`), we don't add space after.
+#
+# Unary operators are detected by checking if token_before indicates they
+# cannot be binary (i.e., nothing valid on the left side for binary operation).
+targetrwe_style_space_around_math_token <- function(
+  pd_flat,
+  strict,
+  zero,
+  one
+) {
+  # Tokens that can precede a unary +/- (i.e., cannot be right operand)
+  # These include: nothing, operators, assignment, opening delimiters, comma
+  unary_context_tokens <- c(
+    "",                # Start of expression
+    "'('", "'['", "'{'",  # Opening delimiters
+    "','",             # Comma
+    "LEFT_ASSIGN", "EQ_ASSIGN", "'='",  # Assignment
+    "AND", "OR", "AND2", "OR2",  # Logical operators
+    "'+'", "'-'", "'*'", "'/'", "'^'", "':'",  # Math operators
+    "SPECIAL",         # Infix operators like %*%, %in%
+    "GT", "GE", "LT", "LE", "EQ", "NE",  # Comparison
+    "'!'", "'~'"       # Other unary operators
+  )
+
+  # Identify +/- tokens
+  is_plus_minus <- pd_flat$token %in% c("'+'", "'-'")
+
+  # A +/- is unary if:
+  # 1. It's the first token (row 1) - start of expression, OR
+  # 2. token_before is in unary context (operators, delimiters, etc.)
+  is_first_token <- seq_len(nrow(pd_flat)) == 1L
+  is_unary <- is_plus_minus &
+    (is_first_token | pd_flat$token_before %in% unary_context_tokens)
+
+  # For all tokens in 'zero' (like ^), set 0 spaces around them
+  if (any(pd_flat$token %in% zero)) {
+    op_after <- pd_flat$token %in% zero
+    op_before <- lead(op_after, default = FALSE)
+    idx_before <- op_before & (pd_flat$newlines == 0L)
+    idx_after <- op_after & (pd_flat$newlines == 0L)
+    pd_flat$spaces[idx_before] <- 0L
+    pd_flat$spaces[idx_after] <- 0L
+  }
+
+  # For tokens in 'one' (+, -, *, /), set 1 space around them
+  # BUT skip setting space AFTER unary +/-
+  if (any(pd_flat$token %in% one)) {
+    op_after <- pd_flat$token %in% one
+    op_before <- lead(op_after, default = FALSE)
+    idx_before <- op_before & (pd_flat$newlines == 0L)
+    idx_after <- op_after & (pd_flat$newlines == 0L)
+
+    # Don't modify space after unary operators
+    idx_after_not_unary <- idx_after & !is_unary
+
+    if (strict) {
+      pd_flat$spaces[idx_before] <- 1L
+      pd_flat$spaces[idx_after_not_unary] <- 1L
+    } else {
+      pd_flat$spaces[idx_before] <- pmax(pd_flat$spaces[idx_before], 1L)
+      pd_flat$spaces[idx_after_not_unary] <- pmax(
+        pd_flat$spaces[idx_after_not_unary], 1L
+      )
+    }
+  }
+
+  pd_flat
+}
+
+# Reduces multiple spaces after unary plus (+) and minus (-) to single spaces
+# while preserving 0-1 spaces.
+#
+# Based on `remove_space_after_unary_plus_minus_nested` but relaxed to allow
+# zero or one spaces after unary operators rather than requiring exactly zero
+# spaces. This preserves intentional spacing like `- c("a", "b")`. See
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-spaces.R
+targetrwe_remove_space_after_unary_plus_minus_nested <- function(pd) {
+  if (any(pd$token[1L] %in% c("'+'", "'-'"))) {
+    # If there are 2+ spaces, reduce to 1; otherwise leave as-is
+    if (pd$spaces[1L] >= 2L) {
+      pd$spaces[1L] <- 1L
+    }
+  }
+  pd
+}
+
 # Reduces multiple spaces around colon operators (:, ::, :::) to single spaces
 # while preserving 0-1 spaces.
 #

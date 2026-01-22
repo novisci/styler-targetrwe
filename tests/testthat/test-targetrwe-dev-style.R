@@ -63,3 +63,14 @@ test_that("blank lines in braces", {
     NA
   )
 })
+
+test_that("unary plus minus spacing", {
+  expect_warning(
+    styler:::test_collection(
+      "targetrwe-dev-style/",
+      "unary-plus-minus",
+      transformer = targetrwe_dev_style_text
+    ),
+    NA
+  )
+})

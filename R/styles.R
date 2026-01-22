@@ -41,7 +41,15 @@ targetrwe_dev_style <- function(
       transformers$space,
       remove_space_after_excl = targetrwe_remove_space_after_excl,
       set_space_after_bang_bang = targetrwe_set_space_after_bang_bang,
-      remove_space_around_colons = targetrwe_remove_space_around_colons
+      remove_space_around_colons = targetrwe_remove_space_around_colons,
+      style_space_around_math_token = partial(
+        targetrwe_style_space_around_math_token,
+        strict = strict,
+        zero = math_token_spacing$zero,
+        one = math_token_spacing$one
+      ),
+      remove_space_after_unary_plus_minus_nested =
+        targetrwe_remove_space_after_unary_plus_minus_nested
     )
   )
 
