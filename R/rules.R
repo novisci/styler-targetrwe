@@ -57,6 +57,23 @@ targetrwe_remove_space_after_excl <- function(pd_flat) {
   pd_flat
 }
 
+# Reduces multiple spaces after bang-bang (!!) and bang-bang-bang (!!!) to
+# single spaces while preserving 0-1 spaces.
+#
+# Based on `set_space_after_bang_bang` but relaxed to allow zero or one spaces
+# after bang-bang operators rather than requiring exactly zero spaces. See
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-spaces.R
+targetrwe_set_space_after_bang_bang <- function(pd_flat) {
+  last_bang <- (pd_flat$token == "'!'") &
+    (pd_flat$token_after != "'!'") &
+    (pd_flat$newlines == 0L) &
+    (pd_flat$token_before == "'!'")
+
+  # If there are 2+ spaces, reduce to 1; otherwise leave as-is
+  pd_flat$spaces[last_bang & pd_flat$spaces >= 2L] <- 1L
+  pd_flat
+}
+
 # Reduces multiple spaces around colon operators (:, ::, :::) to single spaces
 # while preserving 0-1 spaces.
 #

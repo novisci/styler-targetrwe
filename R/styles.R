@@ -40,6 +40,7 @@ targetrwe_dev_style <- function(
     space = list_assign(
       transformers$space,
       remove_space_after_excl = targetrwe_remove_space_after_excl,
+      set_space_after_bang_bang = targetrwe_set_space_after_bang_bang,
       remove_space_around_colons = targetrwe_remove_space_around_colons
     )
   )
