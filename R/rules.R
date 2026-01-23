@@ -58,7 +58,7 @@ targetrwe_style_line_break_around_curly <- function(strict, pd) {
 #    intentional visual separation at the start of bracketed content.
 #
 # 2. Before closing brackets: unchanged, blank lines are removed.
-targetrwe_remove_empty_lines_after_opening_and_before_closing_braces <- function(pd) {
+targetrwe_remove_empty_lines_after_opening_and_before_closing_braces <- function(pd) { # nolint: line_length_linter.
   opening_braces <- c("'('", "'['", "LBB")
   closing_braces <- c("')'", "']'")
 
