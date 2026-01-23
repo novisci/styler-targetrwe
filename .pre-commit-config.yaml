@@ -10,12 +10,12 @@ repos:
     #     exclude: 'tests/testthat/.*/.*\.R'
     -   id: roxygenize
         additional_dependencies:
-        -   styler
+        -   r-lib/styler@rc-1.11.0
     -   id: use-tidy-description
     -   id: lintr
         args: [--load_package]
         additional_dependencies:
-        -   styler
+        -   r-lib/styler@rc-1.11.0
     -   id: readme-rmd-rendered
     -   id: parsable-R
     -   id: no-browser-statement
