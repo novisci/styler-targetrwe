@@ -9,6 +9,8 @@ repos:
     #     args: [--style_pkg=styler.targetrwe_dev_style, --style_fun=targetrwe_dev_style]
     #     exclude: 'tests/testthat/.*/.*\.R'
     -   id: roxygenize
+        additional_dependencies:
+        -   styler
     -   id: use-tidy-description
     -   id: lintr
         args: [--load_package]
