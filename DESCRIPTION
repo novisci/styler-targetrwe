@@ -9,7 +9,7 @@ License: file LICENSE
 Imports: 
     purrr,
     rlang,
-    styler (>= 1.4.1.9003)
+    styler (>= 1.11.0)
 Suggests: 
     fs,
     knitr,
