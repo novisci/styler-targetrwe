@@ -14,6 +14,8 @@ repos:
     -   id: use-tidy-description
     -   id: lintr
         args: [--load_package]
+        additional_dependencies:
+        -   styler
     -   id: readme-rmd-rendered
     -   id: parsable-R
     -   id: no-browser-statement
