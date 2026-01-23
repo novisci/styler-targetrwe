@@ -1,6 +1,6 @@
 Package: styler.targetrwe
 Title: A Target RWE style specification for the R styler package
-Version: 0.1.0
+Version: 0.1.1
 Authors@R:
     c(person("David", "Pritchard", email = "dpritchard@targetrwe.com", role = c("aut", "cre")))
 Description:
