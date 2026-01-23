@@ -64,6 +64,17 @@ test_that("blank lines in braces", {
   )
 })
 
+test_that("blank lines in parentheses", {
+  expect_warning(
+    styler:::test_collection(
+      "targetrwe-dev-style/",
+      "blank-lines-in-parens",
+      transformer = targetrwe_dev_style_text
+    ),
+    NA
+  )
+})
+
 test_that("unary plus minus spacing", {
   expect_warning(
     styler:::test_collection(

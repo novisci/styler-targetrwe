@@ -25,7 +25,10 @@ targetrwe_style_line_break_around_curly <- function(strict, pd) {
       # Tokens immediately after opening brace: allow up to 1 blank line (2
       # newlines)
       after_opening <- lag(opening_before, default = FALSE)
-      pd$lag_newlines[after_opening] <- pmin(2L, pmax(1L, pd$lag_newlines[after_opening]))
+      pd$lag_newlines[after_opening] <- pmin(
+        2L,
+        pmax(1L, pd$lag_newlines[after_opening])
+      )
 
       # Before closing brace: no blank lines allowed (exactly 1 newline)
       pd$lag_newlines[closing_before] <- ifelse(
@@ -39,6 +42,36 @@ targetrwe_style_line_break_around_curly <- function(strict, pd) {
     }
   }
   # Remove the else-handling logic entirely to allow else on own lines
+  pd
+}
+
+# Formats blank lines around brackets, with Target RWE-specific modifications.
+#
+# Based on `remove_empty_lines_after_opening_and_before_closing_braces` from
+# styler. See
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-line-breaks.R
+#
+# Differences from upstream:
+#
+# 1. After opening brackets `(`, `[`, `[[`: allows up to 1 blank line (2
+#    newlines) rather than always forcing exactly 1 newline. This preserves
+#    intentional visual separation at the start of bracketed content.
+#
+# 2. Before closing brackets: unchanged, blank lines are removed.
+targetrwe_remove_empty_lines_after_opening_and_before_closing_braces <- function(pd) {
+  opening_braces <- c("'('", "'['", "LBB")
+  closing_braces <- c("')'", "']'")
+
+  # After all opening brackets: allow up to 1 blank line (2 newlines)
+  opening_after <- pd$token %in% opening_braces
+  if (any(opening_after)) {
+    after_opening <- lag(opening_after, default = FALSE)
+    pd$lag_newlines[after_opening] <- pmin(2L, pd$lag_newlines[after_opening])
+  }
+
+  # Before all closing brackets: remove blank lines
+  pd$lag_newlines[pd$token %in% closing_braces & pd$lag_newlines > 1L] <- 1L
+
   pd
 }
 
@@ -226,5 +259,59 @@ targetrwe_set_line_break_around_comma_and_or <- function(pd, strict) {
   )
   pd$lag_newlines[token_before] <- 1L
 
+  pd
+}
+
+# Sets line breaks after opening brackets in multi-line calls, with Target
+# RWE-specific modifications.
+#
+# Based on `set_line_break_after_opening_if_call_is_multi_line` from styler. See
+# https://github.com/r-lib/styler/blob/rc-1.11.0/R/rules-line-breaks.R
+#
+# Differences from upstream:
+#
+# 1. When setting line breaks at break positions, uses pmax(1L, ...) instead of
+#    forcing to exactly 1L. This preserves intentional blank lines (2 newlines)
+#    after opening brackets while still ensuring at least 1 newline.
+targetrwe_set_line_break_after_opening_if_call_is_multi_line <- function(
+  pd,
+  except_token_after = NULL,
+  except_text_before = NULL,
+  force_text_before = NULL
+) {
+  if (!is_function_call(pd) && !is_subset_expr(pd)) {
+    return(pd)
+  }
+  idx <- length(pd$child[[1L]]$text)
+  has_force_text_before <- pd$child[[1L]]$text[idx] %in% force_text_before &&
+    pd$child[[1L]]$token[idx] == "SYMBOL_FUNCTION_CALL"
+  if (has_force_text_before) {
+    break_pos <- c(
+      which(lag(pd$token %in% c("','", "COMMENT"))),
+      nrow(pd)
+    )
+  } else {
+    if (!any(pd$lag_newlines[rlang::seq2(3L, nrow(pd))] > 0L)) {
+      return(pd)
+    }
+    break_pos <- find_line_break_position_in_multiline_call(pd)
+    idx_nested <- next_non_comment(pd, 2L)
+    if (pd_is_multi_line(pd$child[[idx_nested]]) && sum(pd$lag_newlines) > 0L) {
+      break_pos <- c(break_pos, idx_nested)
+    }
+  }
+  exception_pos <- c(
+    which(pd$token %in% except_token_after),
+    ifelse(last(pd$child[[1L]]$text) %in% except_text_before, break_pos, NA)
+  )
+  # Target RWE modification: use pmax to preserve blank lines (lag_newlines > 1)
+  pos_to_update <- setdiff(break_pos, exception_pos)
+  pd$lag_newlines[pos_to_update] <- pmax(1L, pd$lag_newlines[pos_to_update])
+  if (has_force_text_before) {
+    first_arg <- which(pd$token == "expr")[2L]
+    if (lag(pd$token)[first_arg] != "COMMENT") {
+      pd$lag_newlines[first_arg] <- 0L
+    }
+  }
   pd
 }

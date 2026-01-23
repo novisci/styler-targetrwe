@@ -59,6 +59,16 @@ targetrwe_dev_style <- function(
     strict = strict
   )
 
+  # Override to allow blank lines after opening brackets
+  transformers$
+    line_break$
+    remove_empty_lines_after_opening_and_before_closing_braces <-
+    targetrwe_remove_empty_lines_after_opening_and_before_closing_braces
+
+  # Override to preserve blank lines in multi-line calls
+  transformers$line_break$set_line_break_after_opening_if_call_is_multi_line <-
+    targetrwe_set_line_break_after_opening_if_call_is_multi_line
+
   transformers
 }
 
