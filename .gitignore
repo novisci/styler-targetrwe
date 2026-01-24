@@ -8,8 +8,10 @@
 /*.tar.gz
 /*.Rcheck/
 .Rproj.user/
-vignettes/*.html
-vignettes/*.pdf
+
+/tests/testthat/_problems/
+/vignettes/*.html
+/vignettes/*.pdf
 *.utf8.md
 *.knit.md
 .Renviron
