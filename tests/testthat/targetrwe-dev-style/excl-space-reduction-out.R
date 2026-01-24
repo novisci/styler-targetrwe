@@ -30,3 +30,20 @@ if (! condition) print("test")
 # Case 6: Complex expressions
 result <- ! (x > 5 && y < 10)
 result <- ! (x > 5 && y < 10)
+
+# Case 7: Bang-bang operator !! (rlang unquoting)
+!!x
+!! x
+!! x
+!! x
+
+# Case 8: Bang-bang-bang operator !!! (rlang splice)
+!!!x
+!!! x
+!!! x
+!!! x
+
+# Case 9: Bang-bang in function calls
+mutate(df, col = !!name)
+mutate(df, col = !! name)
+mutate(df, col = !! name)

@@ -41,3 +41,35 @@ a;
 
 targetrwe_dev_style_text(text)
 ```
+
+## Development
+
+### Setting up pre-commit hooks
+
+This repository uses [pre-commit](https://pre-commit.com/) for automated code checks (linting, documentation, etc.).
+
+To install the git hooks so they run automatically on commit:
+
+```bash
+pre-commit install
+```
+
+Or to run checks only on push (instead of every commit):
+
+```bash
+pre-commit install --hook-type pre-push
+```
+
+To run checks manually:
+
+```bash
+# Run all checks
+pre-commit run --all-files
+
+# Run a specific check (e.g., lintr)
+pre-commit run lintr --all-files
+```
+
+The `--all-files` flag runs checks on all files in the repository. Without it, pre-commit only checks staged files.
+
+Available checks are listed in `.pre-commit-config.yaml`.

@@ -40,7 +40,16 @@ targetrwe_dev_style <- function(
     space = list_assign(
       transformers$space,
       remove_space_after_excl = targetrwe_remove_space_after_excl,
-      remove_space_around_colons = targetrwe_remove_space_around_colons
+      set_space_after_bang_bang = targetrwe_set_space_after_bang_bang,
+      remove_space_around_colons = targetrwe_remove_space_around_colons,
+      style_space_around_math_token = partial(
+        targetrwe_style_space_around_math_token,
+        strict = strict,
+        zero = math_token_spacing$zero,
+        one = math_token_spacing$one
+      ),
+      remove_space_after_unary_plus_minus_nested =
+        targetrwe_remove_space_after_unary_plus_minus_nested
     )
   )
 
@@ -49,6 +58,16 @@ targetrwe_dev_style <- function(
     targetrwe_set_line_break_around_comma_and_or,
     strict = strict
   )
+
+  # Override to allow blank lines after opening brackets
+  transformers$
+    line_break$
+    remove_empty_lines_after_opening_and_before_closing_braces <-
+    targetrwe_remove_empty_lines_after_opening_and_before_closing_braces
+
+  # Override to preserve blank lines in multi-line calls
+  transformers$line_break$set_line_break_after_opening_if_call_is_multi_line <-
+    targetrwe_set_line_break_after_opening_if_call_is_multi_line
 
   transformers
 }
